@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Technology & Computer Science Proficiency Test (ITCPT)</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:lightblue;margin:0;padding:15px;color:#17212b}
+.container{max-width:850px;margin:15px auto;background:#fff;padding:22px;border-radius:12px;box-shadow:0 3px 12px #0002}
+h1,h2,h3{text-align:center}
+h1{color:#075985;margin-top:5px}
+.subtitle{text-align:center;color:#475569;margin-top:-8px}
+input,button{font:inherit}
+input[type=text]{width:100%;padding:12px;border:1px solid #94a3b8;border-radius:7px;margin:7px 0 14px}
+button{border:0;border-radius:7px;padding:11px 17px;background:#075985;color:white;cursor:pointer;margin:5px}
+button:hover{background:#0c4a6e}
+button:disabled{background:#94a3b8;cursor:not-allowed}
+.secondary{background:#475569}
+.option{display:block;text-align:left;width:100%;background:#f1f5f9;color:#17212b;border:1px solid #cbd5e1;margin:9px 0;padding:13px;white-space:normal}
+.option.selected{background:#dbeafe;border:2px solid #0284c7}
+.center{text-align:center}.small{font-size:13px;color:#64748b}.hidden{display:none}
+.nav{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+.topbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:bold;margin:12px 0}
+.progress{height:10px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin:12px 0}
+#progressFill{height:100%;width:0;background:#0284c7}
+.question{font-size:19px;line-height:1.5;margin:22px 0;overflow-wrap:anywhere}
+.code{background:#0f172a;color:#e2e8f0;padding:13px;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Consolas,monospace;margin:12px 0}
+.scoregrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.scorecard{background:#f1f5f9;border-radius:8px;padding:13px;text-align:center}
+.scorecard strong{display:block;font-size:23px;color:#075985;margin-top:5px}
+.reviewitem{border-bottom:1px solid #cbd5e1;padding:12px 0;text-align:left}.pass{color:#15803d;font-weight:bold}.fail{color:#b91c1c;font-weight:bold}
+.tag{display:inline-block;background:#e0f2fe;color:#075985;border-radius:5px;padding:4px 8px;font-size:12px;font-weight:bold}
+@media(max-width:600px){.container{padding:15px}.question{font-size:17px}.topbar{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="container" id="home">
+<h1>Information Technology & Computer Science Proficiency Test (ITCPT)</h1>
+<p class="subtitle">Theory and Practical Knowledge</p>
+<p>This test evaluates foundational and undergraduate-level knowledge of computers, IT, programming, web development, graphics, artificial intelligence, cybersecurity, cryptography and data structures.</p>
+<label>Candidate Name</label><input id="candidate" type="text" placeholder="Enter your full name">
+<label>Class / Qualification</label><input id="candidateClass" type="text" placeholder="Enter your class or qualification">
+<div class="center"><button onclick="startTest('Beginner')">Beginner ITCPT</button><button onclick="startTest('Advanced')">Advanced ITCPT</button></div>
+<p class="small center">Each test contains 30 questions. Beginner: 25 theory and 5 practical. Advanced: 20 theory and 10 practical. Each test has a 30-minute time limit. Each question carries equal marks. Question banks contain 100 questions for each level.</p>
+</div>
+<div class="container hidden" id="test">
+<h1>ITCPT</h1>
+<div class="topbar"><span id="levelLabel"></span><span id="typeLabel"></span><span id="timer">30:00</span></div>
+<div class="progress"><div id="progressFill"></div></div>
+<div id="questionArea"></div>
+<div class="nav"><button class="secondary" id="prevBtn" onclick="moveQuestion(-1)">Previous</button><span id="questionCount"></span><button id="nextBtn" onclick="moveQuestion(1)">Next</button></div>
+<div class="center"><button class="secondary" onclick="finishTest(false)">Submit Test</button></div>
+</div>
+<div class="container hidden" id="results">
+<h1>ITCPT Result</h1><div id="candidateInfo" class="center"></div><h2 id="overallScore"></h2><div id="assessment" class="center"></div>
+<h3>Section Scores</h3><div class="scoregrid" id="scoreGrid"></div>
+<div class="center"><button onclick="showReview()">Review Answers</button><button onclick="location.reload()">Take Another Test</button></div><div id="review" class="hidden"></div>
+</div>
+<script>
+// Question format: [question, option A, option B, option C, option D, correct index, type, optional code]
+const T='Theory', P='Practical';
+const q=(s,a,b,c,d,ans,type,code='')=>({s,o:[a,b,c,d],ans,type,code});
+
+// 100 questions: 50 theory + 50 practical.
+const beginnerBank=[
+// THEORY (1-50)
+q('What is a computer?','An electronic device that processes data','A type of furniture','A network cable','A programming language',0,T),
+q('What does CPU stand for?','Computer Processing Utility','Central Processing Unit','Control Program Unit','Central Power Utility',1,T),
+q('Which component is commonly called the brain of the computer?','Monitor','Keyboard','CPU','Printer',2,T),
+q('Which of these is an input device?','Monitor','Keyboard','Speaker','Projector',1,T),
+q('Which of these is an output device?','Mouse','Scanner','Microphone','Monitor',3,T),
+q('What is hardware?','Physical parts of a computer','Computer instructions only','Internet services','A website',0,T),
+q('What is software?','A computer screen','Programs and instructions','A power cable','A storage chip only',1,T),
+q('Which is an operating system?','HTML','Windows','Google Chrome','Python',1,T),
+q('What is the main function of RAM?','Permanent file storage','Temporary working memory','Printing documents','Connecting to Wi-Fi',1,T),
+q('Which storage device usually keeps data when power is off?','RAM','CPU cache','SSD','Register',2,T),
+q('What does IT stand for?','Internet Technology','Information Technology','Integrated Terminal','Intelligent Transfer',1,T),
+q('What is data?','Raw facts and figures','Only pictures','A computer virus','A finished application',0,T),
+q('What is information?','Unprocessed symbols','Data processed into a meaningful form','A type of keyboard','A power supply',1,T),
+q('Which number system uses only 0 and 1?','Decimal','Octal','Binary','Hexadecimal',2,T),
+q('How many bits are in one byte?','4','8','16','32',1,T),
+q('What is the internet?','A single computer','A global network of connected networks','A word processor','A local printer',1,T),
+q('What does WWW stand for?','World Wide Web','World Web Window','Wide World Wire','Web World Work',0,T),
+q('What is a web browser?','A device driver','Software used to access websites','A database table','A programming language',1,T),
+q('Which is a search engine?','Google','Windows','HTML','Bluetooth',0,T),
+q('What does URL identify?','The computer temperature','The address of a resource on the web','A type of memory','A programming loop',1,T),
+q('What is HTML mainly used for?','Structuring web page content','Managing computer power','Editing audio','Encrypting hard drives',0,T),
+q('What is CSS mainly used for?','Styling web pages','Storing passwords','Creating databases','Managing files',0,T),
+q('What is JavaScript commonly used for on websites?','Adding interactivity and behaviour','Replacing the operating system','Increasing screen size','Formatting hard drives',0,T),
+q('Which is a common image file format?','PNG','EXE','MP3','CSV',0,T),
+q('What is computer graphics?','Creating and manipulating visual images using computers','Repairing a keyboard','Sending emails','Managing networks only',0,T),
+q('What does AI stand for?','Automated Internet','Artificial Intelligence','Advanced Interface','Applied Information',1,T),
+q('Which is an example of AI?','A basic light switch','A system that recognises speech','A paper notebook','A standard power cable',1,T),
+q('What is cybersecurity?','Protecting systems and data from digital threats','Designing logos only','Increasing internet speed','Building computer desks',0,T),
+q('What is a strong password?','123456','Your first name','A long, unique mix of characters','The word password',2,T),
+q('What is a computer virus?','A hardware component','Malicious software that can spread','A web browser','A backup file',1,T),
+q('What is a database?','An organised collection of data','A graphics card','A type of monitor','A programming error',0,T),
+q('What does a network allow computers to do?','Share data and resources','Increase their weight','Work without electricity','Replace all software',0,T),
+q('What is a LAN?','Large Access Number','Local Area Network','Linked Application Name','Long Analog Network',1,T),
+q('What is cloud computing?','Using remote computing services over a network','Saving files only on paper','Cooling a computer','Using a computer without software',0,T),
+q('What is an algorithm?','A step-by-step procedure for solving a problem','A type of monitor','A storage device','A web address',0,T),
+q('What is a programming language?','A language used to write instructions for computers','A spoken language only','A computer cable','A file extension',0,T),
+q('Which is a programming language?','JavaScript','JPEG','HTTP','USB',0,T),
+q('What is a variable in programming?','A named storage location for a value','A physical switch','A website address','A graphics format',0,T),
+q('What is a data structure?','A way to organise and store data','A computer case','A type of internet connection','A display setting',0,T),
+q('Which data structure follows First In, First Out (FIFO)?','Stack','Queue','Tree','Graph',1,T),
+q('Which data structure follows Last In, First Out (LIFO)?','Queue','Array','Stack','Table',2,T),
+q('What is cryptography?','Protecting information using mathematical techniques','Drawing 3D models','Compressing images only','Managing computer fans',0,T),
+q('What is encryption?','Converting readable data into an encoded form','Deleting a file','Printing a document','Sorting a list',0,T),
+q('What is a backup?','An extra copy of data for recovery','A computer virus','A browser tab','A type of CPU',0,T),
+q('What is open-source software?','Software whose source code is available under a licence','Software that never needs updates','Software with no code','Software that works only offline',0,T),
+q('What does GUI stand for?','General User Internet','Graphical User Interface','Global Utility Input','Graphics Unit Instruction',1,T),
+q('Which device connects a computer to a network?','Network interface card','Printer tray','CPU fan','Webcam cover',0,T),
+q('What is the purpose of a compiler?','Translate source code into another form, often machine code','Display photographs','Connect a monitor','Store website images',0,T),
+q('What is debugging?','Finding and fixing errors in a program','Installing a keyboard','Deleting all data','Designing a poster',0,T),
+q('What is responsive web design?','A layout that adapts to different screen sizes','A page that only works on desktops','A website with sound','A page that never changes',0,T),
+// PRACTICAL (51-100)
+q('Which HTML tag creates the largest standard heading?','<head>','<h1>','<p>','<title>',1,P),
+q('Which HTML tag creates a paragraph?','<para>','<text>','<p>','<h2>',2,P),
+q('Which HTML element creates a hyperlink?','<a>','<linkto>','<href>','<url>',0,P),
+q('Which attribute supplies the destination of a hyperlink?','src','alt','href','class',2,P),
+q('Which HTML element displays an image?','<picturefile>','<img>','<image>','<src>',1,P),
+q('Which attribute gives alternative text for an image?','title','alt','href','name',1,P),
+q('Which tag creates an unordered list?','<ol>','<ul>','<li>','<list>',1,P),
+q('Which tag creates a table row in HTML?','<td>','<th>','<tr>','<tabledata>',2,P),
+q('Which HTML input type is used for an email address?','text','mailbox','email','letter',2,P),
+q('Which tag is used to connect an external CSS file?','<style src>','<css>','<link>','<script>',2,P),
+q('Which CSS property changes text colour?','font-style','color','background-image','text-align',1,P),
+q('Which CSS property changes an element’s background colour?','background-color','font-size','display','border-width',0,P),
+q('Which CSS property controls text size?','font-weight','text-size','font-size','letter-style',2,P),
+q('Which CSS selector targets an element with id="main"?','.main','#main','main*','@main',1,P),
+q('Which CSS selector targets elements with class="card"?','#card','.card','card#','*card',1,P),
+q('Which CSS declaration makes text bold?','font-weight: bold;','text-style: bold;','font-size: bold;','weight: strong;',0,P),
+q('Which CSS property adds space inside an element’s border?','margin','padding','gap-outside','outline',1,P),
+q('Which CSS property adds space outside an element’s border?','padding','margin','border-spacing','line-height',1,P),
+q('Which CSS value enables a flex container?','display: flex;','position: flex;','flex: display;','layout: flex;',0,P),
+q('Which CSS rule is commonly used for a mobile breakpoint?','@media','@mobile','@screen-size','@responsive',0,P),
+q('Which JavaScript keyword declares a block-scoped variable that can be reassigned?','const','let','fixed','static',1,P),
+q('Which JavaScript keyword declares a constant binding?','var','let','const','change',2,P),
+q('Which symbol is commonly used for strict equality in JavaScript?','=','==','===','!=',2,P),
+q('Which JavaScript command writes a message to the browser console?','console.log()','print.page()','echo()','write.console()',0,P),
+q('Which function converts a string such as "42" to an integer?','toText()','parseInt()','makeNumberString()','parseWord()',1,P),
+q('What does this JavaScript expression return?','2 + 3','"23"','5','23',1,P,'let result = 2 + 3;'),
+q('What is the output of this code?','Hello','hello','undefined','An error',0,P,'console.log("Hello");'),
+q('Which statement runs code only when a condition is true?','for','if','function','return',1,P),
+q('Which loop is commonly used when the number of repetitions is known?','for loop','if statement','switch only','try block',0,P),
+q('Which syntax defines a JavaScript function?','function greet() {}','func greet[]','define greet()','new function: greet',0,P),
+q('Which DOM method selects an element by its id?','document.getElementById()','document.findClass()','window.selectId()','html.getId()',0,P),
+q('Which event occurs when a user clicks an HTML element?','onload','onchange','onclick','onhovered',2,P),
+q('Which HTML tag is used to include JavaScript in a page?','<javascript>','<script>','<code>','<js>',1,P),
+q('Which HTML declaration identifies an HTML5 document?','<html5>','<!DOCTYPE html>','<doctype=5>','<document html>',1,P),
+q('Which CSS property rounds the corners of a box?','corner-radius','border-round','border-radius','round-edge',2,P),
+q('Which CSS property creates a two-dimensional grid layout?','display: grid;','display: table-only;','position: grid;','layout: columns;',0,P),
+q('Which HTML element is used for a form control label?','<caption>','<label>','<legendtext>','<name>',1,P),
+q('Which attribute makes an input field mandatory?','validate','required','mustfill','needed',1,P),
+q('In a spreadsheet, which formula adds cells A1 through A5?','=ADD(A1-A5)','=SUM(A1:A5)','=PLUS(A1,A5)','=TOTAL(A1;A5)',1,P),
+q('Which SQL command retrieves records from a table?','GET','OPEN','SELECT','FETCHTABLE',2,P),
+q('Which SQL clause filters rows?','ORDER BY','WHERE','GROUP NAME','SORT',1,P),
+q('In Python, which symbol starts a single-line comment?','//','#','<!--','**',1,P),
+q('In Python, which function displays output?','show()','echo()','print()','console()',2,P),
+q('What is the index of the first element in a typical JavaScript array?','0','1','-1','10',0,P),
+q('Which operation adds an item to the end of a JavaScript array?','array.pop(item)','array.push(item)','array.shift(item)','array.removeLast(item)',1,P),
+q('Which HTML element represents a navigation section?','<navigate>','<nav>','<menu-link>','<navbar>',1,P),
+q('Which CSS property controls the space between lines of text?','line-height','letter-space','word-size','text-gap',0,P),
+q('Which JavaScript method converts a JSON string into an object?','JSON.stringify()','JSON.parse()','JSON.object()','JSON.read()',1,P),
+q('Which Git command records staged changes in the repository history?','git push','git commit','git pull','git status',1,P),
+q('Which HTML element creates a line break?','<lb>','<br>','<break>','<newline>',1,P)
+];
+
+// 100 questions: 50 theory + 50 practical.
+const advancedBank=[
+// THEORY (1-50)
+q('Which statement best describes time complexity?','The amount of memory permanently installed','How algorithm running time grows with input size','The clock speed of a CPU','The time needed to compile an application',1,T),
+q('What is the typical time complexity of binary search on a sorted array?','O(n)','O(log n)','O(n²)','O(1) always',1,T),
+q('Which data structure is typically used for function-call management?','Queue','Stack','Hash table','Graph',1,T),
+q('What is the average-case lookup time of a well-designed hash table?','O(1)','O(n²)','O(log n) always','O(n log n)',0,T),
+q('Which traversal visits a binary search tree in sorted order?','Preorder','Postorder','Inorder','Level order',2,T),
+q('What is a graph in computer science?','A collection of vertices and edges','A sorted array only','A type of database field','A user-interface layout',0,T),
+q('Which algorithm finds shortest paths from one source with non-negative edge weights?','Bubble sort','Dijkstra’s algorithm','Binary search','Depth-first search',1,T),
+q('What is recursion?','A function calling itself directly or indirectly','A loop that never ends','A database backup','A network protocol',0,T),
+q('Which sorting algorithm has O(n log n) worst-case time in its standard form?','Selection sort','Merge sort','Bubble sort','Insertion sort',1,T),
+q('What is the main purpose of an abstract data type (ADT)?','Specify behaviour independently of implementation','Specify CPU voltage','Store only text','Replace an operating system',0,T),
+q('Which OOP principle bundles data and methods and controls access to internal state?','Inheritance','Encapsulation','Compilation','Iteration',1,T),
+q('What is polymorphism in object-oriented programming?','One interface can represent different underlying forms','A class can have only one method','A program has no variables','A database has multiple tables',0,T),
+q('What does inheritance allow in OOP?','A class to derive properties and behaviour from another class','A program to avoid all objects','A variable to change its data type','A method to run without being called',0,T),
+q('What is a database primary key?','A field that uniquely identifies each row','A password for the database server','A duplicate field','A query result',0,T),
+q('What is database normalisation intended to reduce?','Data redundancy and update anomalies','Network bandwidth','CPU instruction count','Image resolution',0,T),
+q('What does ACID stand for in database transactions?','Atomicity, Consistency, Isolation, Durability','Access, Control, Index, Data','Accuracy, Clarity, Integrity, Design','Array, Class, Interface, Database',0,T),
+q('Which SQL join returns matching rows from both tables?','CROSS JOIN','INNER JOIN','FULL OUTER JOIN','CARTESIAN ONLY',1,T),
+q('What is an index in a database primarily used for?','Speeding up data retrieval','Encrypting every column','Replacing primary keys','Removing all duplicates',0,T),
+q('What is the role of an operating-system scheduler?','Allocate CPU time among processes or threads','Render web pages','Encrypt network packets only','Compile source code',0,T),
+q('What is virtual memory?','A memory-management technique that provides an address space beyond physical RAM','A second physical CPU','A cloud-only database','A graphics file format',0,T),
+q('What is a race condition?','A result that depends on the timing or interleaving of concurrent operations','A slow network connection','A sorting algorithm','A compiler warning',0,T),
+q('What is a deadlock in operating systems?','Processes wait indefinitely for resources held by one another','A process finishes successfully','A file is compressed','A CPU runs at maximum speed',0,T),
+q('Which protocol provides reliable, ordered byte-stream delivery?','UDP','TCP','IP alone','ARP',1,T),
+q('What is the purpose of DNS?','Translate domain names into IP addresses','Encrypt files on disk','Assign HTML styles','Transfer keyboard input',0,T),
+q('Which layer is responsible for routing packets in the OSI model?','Physical','Data Link','Network','Application',2,T),
+q('What is the main difference between symmetric and asymmetric encryption?','Symmetric uses a shared key; asymmetric uses a public/private key pair','Symmetric is always slower','Asymmetric uses no keys','There is no difference',0,T),
+q('What is a cryptographic hash function designed to produce?','A fixed-length digest from input data','A reversible encrypted copy','A network address','A random database row',0,T),
+q('What is a digital signature mainly used to provide?','Authenticity, integrity and evidence of origin','Image compression','Data sorting','Anonymous file deletion',0,T),
+q('What is a salt in password hashing?','Random data added before hashing to resist precomputed attacks','A password sent by email','A symmetric encryption key shared publicly','A database backup',0,T),
+q('What is SQL injection?','An attack that manipulates database queries through untrusted input','A method of indexing','A database normalisation rule','A secure login standard',0,T),
+q('What is cross-site scripting (XSS)?','Injection of malicious script into content viewed by users','A denial-of-service attack on DNS only','A database backup technique','A CSS layout method',0,T),
+q('What does the principle of least privilege mean?','Grant only the access necessary to perform a task','Give every user administrator rights','Disable all authentication','Share one account among users',0,T),
+q('What is machine learning?','A field where systems learn patterns from data','A method of manually writing every rule','A hardware manufacturing process','A type of file system',0,T),
+q('In supervised learning, training data includes:','Input examples with known target labels or values','Only unlabelled examples','No data','Only encrypted data',0,T),
+q('What is overfitting?','A model learns training data too closely and generalises poorly','A model has no parameters','A dataset contains no labels','A computer runs out of storage',0,T),
+q('What is a neural network inspired by?','Simplified interconnected neuron-like units','Database tables','Network cables','File directories',0,T),
+q('What is a large language model (LLM)?','A model trained on large amounts of text to process and generate language','A computer operating system','A graphics compression format','A database index',0,T),
+q('What is computer vision concerned with?','Interpreting information from images and video','Routing network packets','Managing disk partitions','Writing SQL joins',0,T),
+q('What is raster graphics made of?','A grid of pixels','Mathematical paths only','Audio samples','Database records',0,T),
+q('What is a key advantage of vector graphics?','They can scale without pixelation','They always use fewer bytes','They cannot contain colour','They are only used for video',0,T),
+q('What does GPU stand for?','General Processing Utility','Graphics Processing Unit','Graphical Program Upload','Global Power Unit',1,T),
+q('What is the purpose of an API?','Define how software components communicate','Store a computer’s BIOS','Replace all user interfaces','Increase monitor resolution',0,T),
+q('What is REST commonly associated with?','Architectural style for networked APIs','A sorting algorithm','A CPU scheduling method','An image file type',0,T),
+q('What is version control used for?','Track and manage changes to files and source code','Increase internet bandwidth','Encrypt a database automatically','Design a circuit board',0,T),
+q('In Git, what is a branch?','An independent line of development','A remote server password','A file compression method','A database transaction',0,T),
+q('What is continuous integration (CI)?','Frequently integrating changes with automated build and test checks','Manually copying files once a year','A graphics rendering technique','A database backup format',0,T),
+q('What is containerisation?','Packaging an application with its dependencies in an isolated environment','Converting source code into images','Creating a physical server rack','Compressing a database table',0,T),
+q('What is the purpose of unit testing?','Test small individual components of software','Test only the whole company network','Measure monitor brightness','Replace code review',0,T),
+q('What is Big-O notation used to describe?','Asymptotic growth of resource use with input size','Exact execution time on every computer','The price of software','The number of developers',0,T),
+q('What is the purpose of a compiler’s lexical analysis phase?','Convert character sequences into tokens','Execute the final program','Allocate network addresses','Optimise database indexes',0,T),
+q('What is a finite-state machine?','A model with a finite set of states and transitions','A computer with limited RAM','A database with no tables','A sorting method',0,P),
+// PRACTICAL (51-100)
+q('What is the output of this JavaScript expression?','true','false','undefined','An error',0,P,'console.log(5 > 3 && 2 < 4);'),
+q('What is printed by this code?','0 1 2','1 2 3','0 1 2 3','3 2 1',0,P,'for (let i = 0; i < 3; i++) { console.log(i); }'),
+q('What does this JavaScript function return?','The sum of a and b','The product of a and b','The string "a+b"','Nothing; syntax error',0,P,'function add(a, b) { return a + b; }\nadd(4, 6);'),
+q('What is the output?','[1, 2, 3, 4]','[2, 3, 4]','[1, 2, 3]','[4, 3, 2, 1]',0,P,'const a = [1, 2, 3];\na.push(4);\nconsole.log(a);'),
+q('What does Array.prototype.map() return?','A new array containing transformed elements','The original array only','A single boolean','An object key',0,P),
+q('Which JavaScript method filters an array using a condition?','map()','filter()','reduce()','join()',1,P),
+q('What is the result of this expression?','8','16','32','64',1,P,'console.log(2 ** 4);'),
+q('What does the following selector target?','All elements with class item','The element with id item','All item tags','The first paragraph',0,P,'.item { color: blue; }'),
+q('What is the specificity order from lowest to highest among these selectors?','ID, class, element','Element, class, ID','Class, element, ID','Element, ID, class',1,P),
+q('Which CSS layout property aligns flex items along the main axis?','align-items','justify-content','flex-wrap','align-content only',1,P),
+q('What does box-sizing: border-box do?','Includes padding and border within the declared width and height','Removes all padding','Makes the box circular','Sets width to auto',0,P),
+q('Which CSS unit is relative to the root element’s font size?','em','rem','px','vh',1,P),
+q('Which media query targets viewports 600px wide or less?','@media (min-width: 600px)','@media (max-width: 600px)','@screen (600px)','@responsive 600px',1,P),
+q('Which HTML attribute improves form validation by requiring a value?','placeholder','required','autocomplete','target',1,P),
+q('Which attribute helps open a link in a new browsing context?','target="_blank"','href="_new"','rel="new"','window="open"',0,P),
+q('Which is the correct semantic HTML element for the main page content?','<section-main>','<main>','<body-main>','<content>',1,P),
+q('What does event.preventDefault() do?','Stops the browser’s default action for the event','Stops all JavaScript permanently','Deletes the event listener','Reloads the page',0,P),
+q('What is event delegation?','Handling events on a parent for matching child elements','Creating a separate server for each event','Removing all event listeners','Running events in random order',0,P),
+q('Which method attaches an event listener to an element?','addEventListener()','attachClickOnly()','onEventAdd()','listenTo()',0,P),
+q('What does JSON.stringify(object) do?','Converts a JavaScript value to a JSON string','Parses JSON into an object','Validates an HTML form','Encrypts the object',0,P),
+q('What is the output of this Python code?','[0, 1, 2]','[1, 2, 3]','[0, 1, 2, 3]','An error',0,P,'print(list(range(3)))'),
+q('What is the value of len("computer") in Python?','7','8','9','10',1,P),
+q('Which Python structure stores unique elements without a guaranteed order?','list','tuple','set','str',2,P),
+q('What does this Python expression produce?','True','False','None','Error',0,P,'print(10 % 3 == 1)'),
+q('Which SQL query selects employees whose salary is greater than 50000?','SELECT * FROM employees WHERE salary > 50000;','GET employees IF salary > 50000;','SELECT salary > 50000 FROM employees;','OPEN employees WHERE salary 50000;',0,P),
+q('Which SQL statement updates a row in a table?','CHANGE','UPDATE','MODIFY TABLE ROW','ALTER ROW',1,P),
+q('Which SQL constraint prevents duplicate values in a column or column set?','DEFAULT','UNIQUE','CHECK ONLY','CASCADE',1,P),
+q('Which SQL clause groups rows for aggregate calculations?','ORDER BY','GROUP BY','WHERE','LIMIT',1,P),
+q('What is the output of this pseudocode?','5','10','15','20',1,P,'total = 0\nFOR i = 1 TO 4\n  total = total + i\nEND FOR\nPRINT total'),
+q('A binary search is applied to a sorted array of 16 elements. At most how many comparisons are needed in the usual halving approach?','4','5','8','16',1,P),
+q('In a stack, which operation removes the top item?','enqueue','dequeue','pop','insert',2,P),
+q('In a queue, which operation adds an item at the rear?','push','enqueue','pop','peek',1,P),
+q('For an array of n elements, what is the time complexity of accessing an element by index?','O(1)','O(log n)','O(n)','O(n²)',0,P),
+q('Which traversal of a graph uses a queue in its standard implementation?','Depth-first search','Breadth-first search','Inorder traversal','Binary search',1,P),
+q('Which HTTP method is conventionally used to retrieve a resource?','POST','GET','PATCH','DELETE',1,P),
+q('Which HTTP status code indicates a successful request?','200','301','404','500',0,P),
+q('Which command checks the current Git working-tree status?','git log','git status','git merge','git init',1,P),
+q('Which command downloads remote changes and integrates them into the current branch?','git pull','git add','git commit','git status',0,P),
+q('Which HTML element is best for embedding a video with browser controls?','<movie>','<video controls>','<media-player>','<embed-video>',1,P),
+q('Which CSS property controls how an image fits inside a fixed-size box?','object-fit','image-mode','fit-content-image','background-size only',0,P),
+q('Which JavaScript operator provides nullish fallback?','||','??','&&','?.',1,P),
+q('What does optional chaining (?.) help prevent?','Errors when accessing properties of null or undefined values','SQL injection','Infinite loops','CSS overflow',0,P),
+q('Which command installs a package using npm?','npm add-package','npm install package-name','node get package-name','git install package-name',1,P),
+q('What is the purpose of a try...catch block?','Handle exceptions that occur during execution','Repeat code a fixed number of times','Declare a class','Create a database index',0,P),
+q('Which cryptographic practice is appropriate for storing user passwords?','Store plaintext passwords','Encrypt with a reversible shared key only','Use a password-hashing function with a unique salt','Store passwords in source code',2,P),
+q('Which HTML attribute helps prevent a form field from being submitted without a value?','required','readonly','autofocus','download',0,P),
+q('What does this CSS declaration do?','Makes the element a grid container','Makes the element invisible','Floats the element left','Fixes the element to the viewport',0,P,'display: grid; grid-template-columns: repeat(2, 1fr);'),
+q('Which JavaScript expression safely reads name if user may be null?','user.name','user->name','user?.name','user!name',2,P),
+q('What is the output of this JavaScript code?','3','6','9','12',1,P,'const nums = [1, 2, 3];\nconsole.log(nums.reduce((sum, n) => sum + n, 0));')
+];
+
+let level='',questions=[],answers=[],questionIndex=0,secondsLeft=1800,timerId=null,finished=false;
+const letters=['A','B','C','D'];
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startTest(selected){const name=document.getElementById('candidate').value.trim();if(!name){alert('Please enter the candidate\'s name.');return;}level=selected;const bank=level==='Beginner'?beginnerBank:advancedBank;const theoryCount=level==='Beginner'?25:20;const practicalCount=level==='Beginner'?5:10;const theory=shuffle(bank.filter(x=>x.type===T)).slice(0,theoryCount);const practical=shuffle(bank.filter(x=>x.type===P)).slice(0,practicalCount);questions=shuffle([...theory,...practical]);answers=Array(questions.length).fill(null);questionIndex=0;secondsLeft=1800;finished=false;document.getElementById('home').classList.add('hidden');document.getElementById('test').classList.remove('hidden');document.getElementById('levelLabel').textContent=level+' Test';renderQuestion();updateTimer();timerId=setInterval(()=>{secondsLeft--;updateTimer();if(secondsLeft<=0)finishTest(true);},1000);}
+function updateTimer(){const m=Math.floor(secondsLeft/60),s=secondsLeft%60;document.getElementById('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+function renderQuestion(){const qn=questions[questionIndex];let html=`<div><span class="tag">${qn.type}</span></div><div class="question">${questionIndex+1}. ${escapeHTML(qn.s)}</div>`;if(qn.code)html+=`<pre class="code">${escapeHTML(qn.code)}</pre>`;html+='<div>';qn.o.forEach((opt,i)=>{html+=`<button class="option${answers[questionIndex]===i?' selected':''}" onclick="selectAnswer(${i})">${letters[i]}. ${escapeHTML(opt)}</button>`;});html+='</div>';document.getElementById('questionArea').innerHTML=html;document.getElementById('questionCount').textContent=`Question ${questionIndex+1} of ${questions.length}`;document.getElementById('progressFill').style.width=((questionIndex+1)/questions.length*100)+'%';document.getElementById('prevBtn').disabled=questionIndex===0;document.getElementById('nextBtn').textContent=questionIndex===questions.length-1?'Finish':'Next';document.getElementById('typeLabel').textContent=qn.type+' Questions';}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function selectAnswer(i){answers[questionIndex]=i;renderQuestion();}
+function moveQuestion(dir){const n=questionIndex+dir;if(n<0)return;if(n>=questions.length){finishTest(false);return;}questionIndex=n;renderQuestion();}
+function finishTest(auto){if(finished)return;finished=true;if(timerId)clearInterval(timerId);let correct=0,theoryCorrect=0,practicalCorrect=0,theoryTotal=0,practicalTotal=0;questions.forEach((q,i)=>{if(q.type===T){theoryTotal++;if(answers[i]===q.ans)theoryCorrect++;}else{practicalTotal++;if(answers[i]===q.ans)practicalCorrect++;}if(answers[i]===q.ans)correct++;});const score=Math.round(correct/questions.length*100),theoryScore=Math.round(theoryCorrect/theoryTotal*100),practicalScore=Math.round(practicalCorrect/practicalTotal*100);document.getElementById('test').classList.add('hidden');document.getElementById('results').classList.remove('hidden');const name=document.getElementById('candidate').value.trim(),cls=document.getElementById('candidateClass').value.trim();document.getElementById('candidateInfo').textContent='Candidate: '+name+(cls?' | Class / Qualification: '+cls:'')+' | Test: '+level;document.getElementById('overallScore').textContent=`Overall Score: ${correct}/${questions.length} (${score}%)`;const pass=score>=50;document.getElementById('assessment').innerHTML=`<p class="${pass?'pass':'fail'}">${pass?'PASS':'NOT PASSED'} — ${assessmentText(score)}${auto?' (Time expired)':''}</p>`;document.getElementById('scoreGrid').innerHTML=`<div class="scorecard">Theory<strong>${theoryScore}/100</strong><span>${theoryCorrect} correct of ${theoryTotal}</span></div><div class="scorecard">Practical<strong>${practicalScore}/100</strong><span>${practicalCorrect} correct of ${practicalTotal}</span></div><div class="scorecard">Overall<strong>${score}/100</strong><span>${correct} correct of ${questions.length}</span></div>`;}
+function assessmentText(p){if(p>=90)return 'Excellent IT and Computer Science knowledge';if(p>=80)return 'Very good IT and Computer Science knowledge';if(p>=70)return 'Good IT and Computer Science knowledge';if(p>=60)return 'Satisfactory knowledge';if(p>=50)return 'Basic / developing knowledge';return 'Further study and practice are recommended';}
+function showReview(){const box=document.getElementById('review');box.classList.remove('hidden');let html='<h2>Answer Review</h2>';questions.forEach((q,i)=>{const ok=answers[i]===q.ans;html+=`<div class="reviewitem"><span class="tag">${q.type}</span><p><strong>Q${i+1}. ${escapeHTML(q.s)}</strong></p>`;if(q.code)html+=`<pre class="code">${escapeHTML(q.code)}</pre>`;if(answers[i]===null)html+='<p class="fail">Not answered</p>';q.o.forEach((opt,j)=>{const mark=j===q.ans?' ✓ Correct answer':j===answers[i]?' ✗ Your answer':'';html+=`<div>${letters[j]}. ${escapeHTML(opt)}${mark}</div>`;});html+=`<p class="${ok?'pass':'fail'}">${ok?'Correct':'Incorrect'}</p></div>`;});box.innerHTML=html;box.scrollIntoView({behavior:'smooth'});}
+</script>
+</body>
+</html>
